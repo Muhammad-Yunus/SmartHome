@@ -1,0 +1,155 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isOwner(userId) {
+      return isSignedIn() && request.auth.uid == userId;
+    }
+
+    function isValidId(id) {
+      return id is string && id.size() >= 1 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isValidTuyaConfig(data) {
+      return data.userId is string && data.userId.size() >= 1 && data.userId.size() <= 128 &&
+             data.regionName is string && data.regionName.size() >= 1 && data.regionName.size() <= 60 &&
+             data.baseUrl is string && data.baseUrl.size() >= 8 && data.baseUrl.size() <= 120 &&
+             data.accessId is string && data.accessId.size() <= 128 &&
+             data.accessSecret is string && data.accessSecret.size() <= 256 &&
+             data.tuyaUid is string && data.tuyaUid.size() <= 128 &&
+             data.connectionMode in ['tuya_cloud', 'quick_sandbox'] &&
+             data.homeName is string && data.homeName.size() >= 1 && data.homeName.size() <= 60 &&
+             data.city is string && data.city.size() >= 1 && data.city.size() <= 80 &&
+             data.linked is bool;
+    }
+
+    function isValidSmartDevice(data) {
+      return data.userId is string && data.userId.size() >= 1 && data.userId.size() <= 128 &&
+             data.name is string && data.name.size() >= 1 && data.name.size() <= 60 &&
+             data.category in ['lamp', 'vacuum', 'cctv', 'speaker', 'light', 'air_purifier', 'thermostat'] &&
+             data.room is string && data.room.size() >= 1 && data.room.size() <= 40 &&
+             data.deviceCountLabel is string && data.deviceCountLabel.size() >= 1 && data.deviceCountLabel.size() <= 60 &&
+             data.tuyaDeviceId is string && data.tuyaDeviceId.size() <= 128 &&
+             data.powerOn is bool &&
+             data.favorite is bool &&
+             data.brightness is int && data.brightness >= 0 && data.brightness <= 100 &&
+             data.targetTemp is int && data.targetTemp >= 16 && data.targetTemp <= 32 &&
+             data.powerWatts is int && data.powerWatts >= 0 && data.powerWatts <= 5000 &&
+             data.online is bool;
+    }
+
+    function isValidSmartScene(data) {
+      return data.userId is string && data.userId.size() >= 1 && data.userId.size() <= 128 &&
+             data.title is string && data.title.size() >= 1 && data.title.size() <= 60 &&
+             data.subtitle is string && data.subtitle.size() <= 100 &&
+             data.scheduleTime is string && data.scheduleTime.size() <= 40 &&
+             data.iconType in ['night', 'morning', 'meet', 'climate', 'energy'] &&
+             data.active is bool &&
+             data.tuyaSceneId is string && data.tuyaSceneId.size() <= 128;
+    }
+
+    function isValidAssistantActivity(data) {
+      return data.userId is string && data.userId.size() >= 1 && data.userId.size() <= 128 &&
+             data.prompt is string && data.prompt.size() >= 1 && data.prompt.size() <= 1000 &&
+             data.response is string && data.response.size() <= 4000 &&
+             data.source in ['voice', 'chat', 'tuya_action'] &&
+             data.executedAction is string && data.executedAction.size() <= 200 &&
+             data.dayTag is string && data.dayTag.size() >= 1 && data.dayTag.size() <= 30;
+    }
+
+    match /users/{userId}/tuyaConfig/{configId} {
+      allow list: if isOwner(userId);
+      allow get, delete: if isOwner(userId) && isValidId(configId);
+      allow create: if isOwner(userId) &&
+                       isValidId(configId) &&
+                       incoming().userId == userId &&
+                       incoming().keys().hasAll(['userId', 'regionName', 'baseUrl', 'accessId', 'accessSecret', 'tuyaUid', 'connectionMode', 'homeName', 'city', 'linked', 'createdAt', 'updatedAt']) &&
+                       incoming().keys().hasOnly(['userId', 'regionName', 'baseUrl', 'accessId', 'accessSecret', 'tuyaUid', 'connectionMode', 'homeName', 'city', 'linked', 'createdAt', 'updatedAt']) &&
+                       incoming().createdAt is timestamp && incoming().createdAt <= request.time &&
+                       incoming().updatedAt is timestamp && incoming().updatedAt <= request.time &&
+                       isValidTuyaConfig(incoming());
+      allow update: if isOwner(userId) &&
+                       isValidId(configId) &&
+                       isValidTuyaConfig(incoming()) &&
+                       incoming().userId == existing().userId &&
+                       incoming().createdAt == existing().createdAt &&
+                       incoming().updatedAt is timestamp && incoming().updatedAt <= request.time &&
+                       incoming().diff(existing()).affectedKeys().hasOnly(['regionName', 'baseUrl', 'accessId', 'accessSecret', 'tuyaUid', 'connectionMode', 'homeName', 'city', 'linked', 'updatedAt']);
+    }
+
+    match /users/{userId}/devices/{deviceId} {
+      allow list: if isOwner(userId);
+      allow get, delete: if isOwner(userId) && isValidId(deviceId);
+      allow create: if isOwner(userId) &&
+                       isValidId(deviceId) &&
+                       incoming().userId == userId &&
+                       incoming().keys().hasAll(['userId', 'name', 'category', 'room', 'deviceCountLabel', 'tuyaDeviceId', 'powerOn', 'favorite', 'brightness', 'targetTemp', 'powerWatts', 'online', 'createdAt', 'updatedAt']) &&
+                       incoming().keys().hasOnly(['userId', 'name', 'category', 'room', 'deviceCountLabel', 'tuyaDeviceId', 'powerOn', 'favorite', 'brightness', 'targetTemp', 'powerWatts', 'online', 'createdAt', 'updatedAt']) &&
+                       incoming().createdAt is timestamp && incoming().createdAt <= request.time &&
+                       incoming().updatedAt is timestamp && incoming().updatedAt <= request.time &&
+                       isValidSmartDevice(incoming());
+      allow update: if isOwner(userId) &&
+                       isValidId(deviceId) &&
+                       isValidSmartDevice(incoming()) &&
+                       incoming().userId == existing().userId &&
+                       incoming().createdAt == existing().createdAt &&
+                       incoming().updatedAt is timestamp && incoming().updatedAt <= request.time &&
+                       incoming().diff(existing()).affectedKeys().hasOnly(['name', 'category', 'room', 'deviceCountLabel', 'tuyaDeviceId', 'powerOn', 'favorite', 'brightness', 'targetTemp', 'powerWatts', 'online', 'updatedAt']);
+    }
+
+    match /users/{userId}/scenes/{sceneId} {
+      allow list: if isOwner(userId);
+      allow get, delete: if isOwner(userId) && isValidId(sceneId);
+      allow create: if isOwner(userId) &&
+                       isValidId(sceneId) &&
+                       incoming().userId == userId &&
+                       incoming().keys().hasAll(['userId', 'title', 'subtitle', 'scheduleTime', 'iconType', 'active', 'tuyaSceneId', 'createdAt', 'updatedAt']) &&
+                       incoming().keys().hasOnly(['userId', 'title', 'subtitle', 'scheduleTime', 'iconType', 'active', 'tuyaSceneId', 'createdAt', 'updatedAt']) &&
+                       incoming().createdAt is timestamp && incoming().createdAt <= request.time &&
+                       incoming().updatedAt is timestamp && incoming().updatedAt <= request.time &&
+                       isValidSmartScene(incoming());
+      allow update: if isOwner(userId) &&
+                       isValidId(sceneId) &&
+                       isValidSmartScene(incoming()) &&
+                       incoming().userId == existing().userId &&
+                       incoming().createdAt == existing().createdAt &&
+                       incoming().updatedAt is timestamp && incoming().updatedAt <= request.time &&
+                       incoming().diff(existing()).affectedKeys().hasOnly(['title', 'subtitle', 'scheduleTime', 'iconType', 'active', 'tuyaSceneId', 'updatedAt']);
+    }
+
+    match /users/{userId}/activities/{activityId} {
+      allow list: if isOwner(userId);
+      allow get, delete: if isOwner(userId) && isValidId(activityId);
+      allow create: if isOwner(userId) &&
+                       isValidId(activityId) &&
+                       incoming().userId == userId &&
+                       incoming().keys().hasAll(['userId', 'prompt', 'response', 'source', 'executedAction', 'dayTag', 'createdAt', 'updatedAt']) &&
+                       incoming().keys().hasOnly(['userId', 'prompt', 'response', 'source', 'executedAction', 'dayTag', 'createdAt', 'updatedAt']) &&
+                       incoming().createdAt is timestamp && incoming().createdAt <= request.time &&
+                       incoming().updatedAt is timestamp && incoming().updatedAt <= request.time &&
+                       isValidAssistantActivity(incoming());
+      allow update: if isOwner(userId) &&
+                       isValidId(activityId) &&
+                       isValidAssistantActivity(incoming()) &&
+                       incoming().userId == existing().userId &&
+                       incoming().createdAt == existing().createdAt &&
+                       incoming().updatedAt is timestamp && incoming().updatedAt <= request.time &&
+                       incoming().diff(existing()).affectedKeys().hasOnly(['response', 'executedAction', 'dayTag', 'updatedAt']);
+    }
+  }
+}

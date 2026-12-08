@@ -1,0 +1,160 @@
+{
+  "entities": {
+    "TuyaCloudConfig": {
+      "title": "TuyaCloudConfig",
+      "description": "User's Tuya Cloud OpenAPI credentials and quick-setup smart home profile.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string", "description": "Firebase Auth UID of owner" },
+        "regionName": { "type": "string", "description": "Tuya data center region label" },
+        "baseUrl": { "type": "string", "description": "Tuya OpenAPI regional endpoint URL" },
+        "accessId": { "type": "string", "description": "Tuya Cloud Access ID / Client ID" },
+        "accessSecret": { "type": "string", "description": "Tuya Cloud Access Secret" },
+        "tuyaUid": { "type": "string", "description": "Optional Tuya Smart App User UID" },
+        "connectionMode": {
+          "type": "string",
+          "enum": ["tuya_cloud", "quick_sandbox"],
+          "description": "Backend connection mode"
+        },
+        "homeName": { "type": "string", "description": "Display name of the smart home" },
+        "city": { "type": "string", "description": "Weather and location label" },
+        "linked": { "type": "boolean", "description": "Whether live Tuya Cloud API sync is active" },
+        "createdAt": { "type": "string", "format": "date-time", "description": "Server timestamp on creation" },
+        "updatedAt": { "type": "string", "format": "date-time", "description": "Server timestamp on update" }
+      },
+      "required": [
+        "userId",
+        "regionName",
+        "baseUrl",
+        "accessId",
+        "accessSecret",
+        "tuyaUid",
+        "connectionMode",
+        "homeName",
+        "city",
+        "linked",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "SmartDevice": {
+      "title": "SmartDevice",
+      "description": "Smart home device controlled via Tuya Cloud or synced locally.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string", "description": "Firebase Auth UID of owner" },
+        "name": { "type": "string", "description": "Device display name" },
+        "category": {
+          "type": "string",
+          "enum": ["lamp", "vacuum", "cctv", "speaker", "light", "air_purifier", "thermostat"],
+          "description": "Device visual & Tuya category"
+        },
+        "room": { "type": "string", "description": "Assigned room name" },
+        "deviceCountLabel": { "type": "string", "description": "Subtitle shown on device card" },
+        "tuyaDeviceId": { "type": "string", "description": "Remote Tuya Cloud device ID" },
+        "powerOn": { "type": "boolean", "description": "Current switch state" },
+        "favorite": { "type": "boolean", "description": "Pinned to dashboard favorites" },
+        "brightness": { "type": "integer", "description": "Brightness percentage 0-100" },
+        "targetTemp": { "type": "integer", "description": "Target temperature in Celsius" },
+        "powerWatts": { "type": "integer", "description": "Power consumption in watts" },
+        "online": { "type": "boolean", "description": "Online connectivity status" },
+        "createdAt": { "type": "string", "format": "date-time", "description": "Server timestamp on creation" },
+        "updatedAt": { "type": "string", "format": "date-time", "description": "Server timestamp on update" }
+      },
+      "required": [
+        "userId",
+        "name",
+        "category",
+        "room",
+        "deviceCountLabel",
+        "tuyaDeviceId",
+        "powerOn",
+        "favorite",
+        "brightness",
+        "targetTemp",
+        "powerWatts",
+        "online",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "SmartScene": {
+      "title": "SmartScene",
+      "description": "One-tap smart home scene or upcoming automation schedule.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string", "description": "Firebase Auth UID of owner" },
+        "title": { "type": "string", "description": "Scene title" },
+        "subtitle": { "type": "string", "description": "Scene description" },
+        "scheduleTime": { "type": "string", "description": "Schedule label" },
+        "iconType": {
+          "type": "string",
+          "enum": ["night", "morning", "meet", "climate", "energy"],
+          "description": "Visual badge type"
+        },
+        "active": { "type": "boolean", "description": "Whether scene is active" },
+        "tuyaSceneId": { "type": "string", "description": "Remote Tuya scene ID" },
+        "createdAt": { "type": "string", "format": "date-time", "description": "Server timestamp on creation" },
+        "updatedAt": { "type": "string", "format": "date-time", "description": "Server timestamp on update" }
+      },
+      "required": [
+        "userId",
+        "title",
+        "subtitle",
+        "scheduleTime",
+        "iconType",
+        "active",
+        "tuyaSceneId",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "AssistantActivity": {
+      "title": "AssistantActivity",
+      "description": "Gemini AI voice/chat assistant interaction and executed Tuya action.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string", "description": "Firebase Auth UID of owner" },
+        "prompt": { "type": "string", "description": "User prompt or spoken transcript" },
+        "response": { "type": "string", "description": "Gemini assistant response" },
+        "source": {
+          "type": "string",
+          "enum": ["voice", "chat", "tuya_action"],
+          "description": "Origin of interaction"
+        },
+        "executedAction": { "type": "string", "description": "Summary of Tuya smart home action taken" },
+        "dayTag": { "type": "string", "description": "Relative day tag like Today" },
+        "createdAt": { "type": "string", "format": "date-time", "description": "Server timestamp on creation" },
+        "updatedAt": { "type": "string", "format": "date-time", "description": "Server timestamp on update" }
+      },
+      "required": [
+        "userId",
+        "prompt",
+        "response",
+        "source",
+        "executedAction",
+        "dayTag",
+        "createdAt",
+        "updatedAt"
+      ]
+    }
+  },
+  "firestore": {
+    "/users/{userId}/tuyaConfig/{configId}": {
+      "schema": { "$ref": "#/entities/TuyaCloudConfig" },
+      "description": "Per-user Tuya Cloud OpenAPI credentials and smart home configuration."
+    },
+    "/users/{userId}/devices/{deviceId}": {
+      "schema": { "$ref": "#/entities/SmartDevice" },
+      "description": "Per-user Tuya smart home devices."
+    },
+    "/users/{userId}/scenes/{sceneId}": {
+      "schema": { "$ref": "#/entities/SmartScene" },
+      "description": "Per-user smart home scenes and upcoming automations."
+    },
+    "/users/{userId}/activities/{activityId}": {
+      "schema": { "$ref": "#/entities/AssistantActivity" },
+      "description": "Per-user AI voice assistant and Gemini chat logs."
+    }
+  }
+}

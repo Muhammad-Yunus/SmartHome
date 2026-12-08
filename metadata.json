@@ -1,0 +1,6 @@
+{
+  "name": "Smart Home",
+  "description": "AI Voice Assistant & Tuya Cloud Smart Home controller with Google Sign-In",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

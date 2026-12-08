@@ -1,0 +1,30 @@
+<resources>
+    <string name="app_name">Smart Home</string>
+    <string name="welcome_to">Welcome to</string>
+    <string name="smart_home">Smart home</string>
+    <string name="system">System</string>
+    <string name="lets_start">Let\'s start</string>
+    <string name="dont_have_account">Don\'t have account?</string>
+    <string name="register_now">Register now</string>
+    <string name="sign_in_with_google">Sign in with Google</string>
+    <string name="temperature">Temperature</string>
+    <string name="humidity">Humidity</string>
+    <string name="energy">Energy</string>
+    <string name="favorites">Favorites</string>
+    <string name="all_device">All device</string>
+    <string name="living_room">Living room</string>
+    <string name="search_hint">Search</string>
+    <string name="listening_status">listening…</string>
+    <string name="how_can_i_support">How can I support you today?</string>
+    <string name="ai_assistant">AI Assistant</string>
+    <string name="your_upcoming">Your Upcoming</string>
+    <string name="see_all">See All</string>
+    <string name="recent_activity">Recent Activity</string>
+    <string name="gemini_title">Gemini</string>
+    <string name="assistant_input_hint">Ask Assistant or Tuya…</string>
+    <string name="tuya_quick_connect">Tuya Quick Connect</string>
+    <string name="tuya_quick_subtitle">Instant Tuya Cloud OpenAPI pairing without manual OAuth redirects</string>
+    <string name="tuya_connect_action">Connect &amp; Sync Tuya</string>
+    <string name="sign_out">Sign out</string>
+    <string name="mic_permission_needed">Microphone permission is required for voice commands.</string>
+</resources>
