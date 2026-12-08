@@ -179,7 +179,7 @@ flowchart TB
 
 ### Prerequisites
 
-- **JDK 17+** (Java 11 bytecode target configured in Gradle)
+- **JDK 21** (with Java 11 bytecode target configured in Gradle)
 - **Android Studio** (Meerkat / Narwhal or newer) with **Android SDK 36** installed
 - A configured Firebase project (`app/google-services.json`) with **Google Sign-In**, **Firestore**, **App Check**, and **Firebase AI Logic** enabled
 
