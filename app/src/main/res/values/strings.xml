@@ -27,4 +27,5 @@
     <string name="tuya_connect_action">Connect &amp; Sync Tuya</string>
     <string name="sign_out">Sign out</string>
     <string name="mic_permission_needed">Microphone permission is required for voice commands.</string>
+    <string name="firebase_not_configured_error">Firebase is not configured in this build. Add GOOGLE_SERVICES_JSON in GitHub Secrets (from app/google-services.json) and rebuild.</string>
 </resources>

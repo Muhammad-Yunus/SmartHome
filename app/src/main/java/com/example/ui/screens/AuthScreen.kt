@@ -72,14 +72,15 @@ import com.example.ui.theme.TextSecondary
 
 @Composable
 fun AuthScreen(
-    onAuthSuccess: () -> Unit
+    onAuthSuccess: () -> Unit,
+    initialErrorMessage: String? = null
 ) {
     val context = LocalContext.current
     val scope = rememberCoroutineScope()
     val credentialManagerLazy = remember(context) { lazy { CredentialManager.create(context) } }
 
     var isLoading by remember { mutableStateOf(false) }
-    var errorMessage by remember { mutableStateOf<String?>(null) }
+    var errorMessage by remember(initialErrorMessage) { mutableStateOf(initialErrorMessage) }
 
     val triggerGoogleSignIn = {
         errorMessage = null

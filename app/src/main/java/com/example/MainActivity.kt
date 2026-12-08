@@ -35,6 +35,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalWindowInfo
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import androidx.credentials.CredentialManager
 import androidx.lifecycle.ViewModelProvider.AndroidViewModelFactory.Companion.APPLICATION_KEY
@@ -52,6 +53,7 @@ import com.example.data.model.UiState
 import com.example.data.repository.SmartHomeRepository
 import com.example.data.weather.WeatherTelemetryClient
 import com.example.firebase.configureAppCheck
+import com.example.firebase.isFirebaseConfigured
 import com.example.ui.components.FloatingBottomNavPill
 import com.example.ui.components.MainNavTab
 import com.example.ui.screens.AddDeviceBottomSheet
@@ -109,23 +111,31 @@ private fun AppContent() {
     val credentialManagerLazy = remember(context) { lazy { CredentialManager.create(context) } }
 
     var authResolved by remember { mutableStateOf(false) }
+    var firebaseReady by remember { mutableStateOf(false) }
     var currentUser by remember { mutableStateOf<FirebaseUser?>(null) }
 
     LaunchedEffect(Unit) {
         // Yield Frame 1 completely so SurfaceSyncGroup finishes without main-thread SDK init contention
         withFrameNanos { }
-        val resolvedUser = withContext(Dispatchers.IO) {
-            val user = Firebase.auth.currentUser
-            if (user != null) {
-                val databaseId = context.applicationContext.getString(R.string.firestore_database_id)
-                FirebaseFirestore.getInstance(databaseId)
+        val (isFirebaseReady, resolvedUser) = withContext(Dispatchers.IO) {
+            val ready = isFirebaseConfigured(context)
+            val user = if (ready) {
+                val authUser = Firebase.auth.currentUser
+                if (authUser != null) {
+                    val databaseId = context.applicationContext.getString(R.string.firestore_database_id)
+                    FirebaseFirestore.getInstance(databaseId)
+                }
+                authUser
+            } else {
+                null
             }
-            user
+            ready to user
         }
+        firebaseReady = isFirebaseReady
         currentUser = resolvedUser
         authResolved = true
 
-        if (resolvedUser == null) {
+        if (isFirebaseReady && resolvedUser == null) {
             // Wait until window focus & initial SurfaceSyncGroup transaction finish before CredentialManager IPC
             snapshotFlow { windowInfo.isWindowFocused }.first { it }
             delay(650)
@@ -141,7 +151,7 @@ private fun AppContent() {
         }
     }
 
-    if (authResolved) {
+    if (authResolved && firebaseReady) {
         DisposableEffect(Unit) {
             val listener = FirebaseAuth.AuthStateListener { auth ->
                 currentUser = auth.currentUser
@@ -166,8 +176,15 @@ private fun AppContent() {
         }
     } else if (currentUser == null) {
         AuthScreen(
+            initialErrorMessage = if (!firebaseReady) {
+                stringResource(R.string.firebase_not_configured_error)
+            } else {
+                null
+            },
             onAuthSuccess = {
-                currentUser = Firebase.auth.currentUser
+                if (isFirebaseConfigured(context)) {
+                    currentUser = Firebase.auth.currentUser
+                }
             }
         )
     } else {
