@@ -56,6 +56,9 @@
 
 ```text
 .
+├── .github/
+│   └── workflows/
+│       └── android-build.yml                # GitHub Actions CI: unit tests, Debug APK & Release AAB
 ├── app/
 │   ├── build.gradle.kts                     # Module build config, Compose, Firebase, Secrets plugin
 │   └── src/
@@ -206,6 +209,9 @@ flowchart TB
    ```bash
    ./gradlew :app:lintDebug
    ```
+
+6. **Automated CI Build (GitHub Actions)**:
+   Every push/PR to `main`/`master` runs `.github/workflows/android-build.yml` to execute unit tests and publish `smart-home-debug-apk` as a downloadable workflow artifact. Pushing a `v*` tag (or running `workflow_dispatch` with `build_release: true` and `RELEASE_KEYSTORE_BASE64`, `STORE_PASSWORD`, `KEY_PASSWORD` secrets) builds signed Release APK & AAB artifacts.
 
 ---
 
