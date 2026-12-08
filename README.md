@@ -211,7 +211,7 @@ flowchart TB
    ```
 
 6. **Automated CI Build (GitHub Actions)**:
-   Every push/PR to `main`/`master` runs `.github/workflows/android-build.yml` to execute unit tests and publish `smart-home-debug-apk` as a downloadable workflow artifact. Pushing a `v*` tag (or running `workflow_dispatch` with `build_release: true` and `RELEASE_KEYSTORE_BASE64`, `STORE_PASSWORD`, `KEY_PASSWORD` secrets) builds signed Release APK & AAB artifacts.
+   Every push to `main`/`master` runs `.github/workflows/android-build.yml` to execute unit tests and publish `smart-home-debug-apk` alongside a non-debuggable `smart-home-release-apk` (`v1/v2/v3` signed) and `smart-home-release-aab`. Configure `RELEASE_KEYSTORE_BASE64`, `STORE_PASSWORD`, and `KEY_PASSWORD` in GitHub Secrets for consistent update signing across builds.
 
 ---
 
